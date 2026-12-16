@@ -1,0 +1,150 @@
+{% extends "books/base.html" %}
+
+{% block title %}Book Catalog · Book Management System{% endblock %}
+
+{% block content %}
+<section class="page-header">
+    <div>
+        <h1 class="page-title">Book Catalog</h1>
+        <p class="page-subtitle">Browse, search, and manage books by title, author, publisher, and publication year.</p>
+    </div>
+    <div class="page-actions">
+        <a class="btn btn-secondary" href="{% url 'author-list' %}">Manage Authors</a>
+        <a class="btn btn-primary" href="{% url 'book-create' %}">+ Add Book</a>
+    </div>
+</section>
+
+<section class="kpi-grid" aria-label="Catalog Summary">
+    <div class="kpi-card">
+        <div class="kpi-label">Total Books</div>
+        <div class="kpi-value">{{ total_books }}</div>
+    </div>
+    <div class="kpi-card">
+        <div class="kpi-label">Authors</div>
+        <div class="kpi-value">{{ total_authors }}</div>
+    </div>
+    <div class="kpi-card">
+        <div class="kpi-label">Publishers</div>
+        <div class="kpi-value">{{ total_publishers }}</div>
+    </div>
+    <div class="kpi-card">
+        <div class="kpi-label">Publication Span</div>
+        <div class="kpi-value">
+            {% if min_year and max_year %}
+                {% if min_year == max_year %}
+                    {{ min_year }}
+                {% else %}
+                    {{ min_year }}–{{ max_year }}
+                {% endif %}
+            {% else %}
+                —
+            {% endif %}
+        </div>
+    </div>
+</section>
+
+<section class="filter-card" aria-label="Search and Filters">
+    <form class="filter-form" method="get" action="{% url 'book-list' %}">
+        <div class="filter-field">
+            <label class="filter-label" for="id_search">Search</label>
+            <input
+                id="id_search"
+                class="form-control"
+                type="text"
+                name="search"
+                value="{{ search_query }}"
+                placeholder="Book name, author, publisher, or year..."
+            >
+        </div>
+
+        <div class="filter-field">
+            <label class="filter-label" for="id_author_filter">Author</label>
+            <select id="id_author_filter" class="form-control" name="author">
+                <option value="">All authors</option>
+                {% for author in authors %}
+                <option value="{{ author.pk }}" {% if selected_author == author.pk|stringformat:"s" %}selected{% endif %}>
+                    {{ author.name }}
+                </option>
+                {% endfor %}
+            </select>
+        </div>
+
+        <div class="filter-field">
+            <label class="filter-label" for="id_year_filter">Year</label>
+            <select id="id_year_filter" class="form-control" name="year">
+                <option value="">All years</option>
+                {% for y in years %}
+                <option value="{{ y }}" {% if selected_year == y|stringformat:"s" %}selected{% endif %}>
+                    {{ y }}
+                </option>
+                {% endfor %}
+            </select>
+        </div>
+
+        <div class="filter-actions">
+            <button class="btn btn-primary" type="submit">Apply</button>
+            {% if has_filters %}
+            <a class="btn btn-secondary" href="{% url 'book-list' %}">Clear</a>
+            {% endif %}
+        </div>
+    </form>
+</section>
+
+<section class="card">
+    {% if books %}
+    <div class="table-wrapper">
+        <table>
+            <thead>
+                <tr>
+                    <th>ID</th>
+                    <th>Book Name</th>
+                    <th>Author Name</th>
+                    <th>Publisher</th>
+                    <th>Year</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for book in books %}
+                <tr>
+                    <td><span class="badge badge-muted">#{{ book.pk }}</span></td>
+                    <td class="book-title">{{ book.book_name }}</td>
+                    <td>{{ book.author.name }}</td>
+                    <td>{{ book.publisher|default:"—" }}</td>
+                    <td>
+                        {% if book.year %}
+                        <span class="badge">{{ book.year }}</span>
+                        {% else %}
+                        <span class="badge badge-muted">—</span>
+                        {% endif %}
+                    </td>
+                    <td>
+                        <div class="row-actions">
+                            <a class="btn btn-secondary btn-sm" href="{% url 'book-update' book.pk %}">Edit</a>
+                            <a class="btn btn-ghost-danger btn-sm" href="{% url 'book-delete' book.pk %}">Delete</a>
+                        </div>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    {% else %}
+    <div class="empty-state">
+        {% if has_filters %}
+        <h2>No matching books found</h2>
+        <p>No catalog records matched your current search or filter criteria.</p>
+        <a class="btn btn-secondary" href="{% url 'book-list' %}">Clear Filters</a>
+        {% elif total_authors == 0 %}
+        <h2>Add an author before cataloging books</h2>
+        <p>Books are linked to registered authors. Create your first author to start building the book catalog.</p>
+        <a class="btn btn-primary" href="{% url 'author-create' %}">+ Add First Author</a>
+        {% else %}
+        <h2>No books cataloged yet</h2>
+        <p>Your author directory is ready. Add your first book with its publisher and publication year.</p>
+        <a class="btn btn-primary" href="{% url 'book-create' %}">+ Add First Book</a>
+        {% endif %}
+    </div>
+    {% endif %}
+</section>
+{% endblock %}

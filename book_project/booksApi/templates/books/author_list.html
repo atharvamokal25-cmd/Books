@@ -1,0 +1,101 @@
+{% extends "books/base.html" %}
+
+{% block title %}Authors · Book Management System{% endblock %}
+
+{% block content %}
+<section class="page-header">
+    <div>
+        <h1 class="page-title">Authors</h1>
+        <p class="page-subtitle">Manage authors linked to books across the catalog.</p>
+    </div>
+    <div class="page-actions">
+        <a class="btn btn-secondary" href="{% url 'book-list' %}">Back to Books</a>
+        <a class="btn btn-primary" href="{% url 'author-create' %}">+ Add Author</a>
+    </div>
+</section>
+
+<section class="kpi-grid" aria-label="Author Summary">
+    <div class="kpi-card">
+        <div class="kpi-label">Total Authors</div>
+        <div class="kpi-value">{{ total_authors }}</div>
+    </div>
+    <div class="kpi-card">
+        <div class="kpi-label">Authors with Books</div>
+        <div class="kpi-value">{{ active_authors }}</div>
+    </div>
+    <div class="kpi-card">
+        <div class="kpi-label">Cataloged Books</div>
+        <div class="kpi-value">{{ total_books }}</div>
+    </div>
+</section>
+
+<section class="filter-card" aria-label="Search Authors">
+    <form class="filter-form filter-form--compact" method="get" action="{% url 'author-list' %}">
+        <div class="filter-field">
+            <label class="filter-label" for="id_author_search">Search Authors</label>
+            <input
+                id="id_author_search"
+                class="form-control"
+                type="text"
+                name="search"
+                value="{{ search_query }}"
+                placeholder="Search by author name..."
+            >
+        </div>
+        <div class="filter-actions">
+            <button class="btn btn-primary" type="submit">Search</button>
+            {% if has_filters %}
+            <a class="btn btn-secondary" href="{% url 'author-list' %}">Clear</a>
+            {% endif %}
+        </div>
+    </form>
+</section>
+
+<section class="card">
+    {% if authors %}
+    <div class="table-wrapper">
+        <table>
+            <thead>
+                <tr>
+                    <th>ID</th>
+                    <th>Author Name</th>
+                    <th>Books</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for author in authors %}
+                <tr>
+                    <td><span class="badge badge-muted">#{{ author.pk }}</span></td>
+                    <td class="book-title">{{ author.name }}</td>
+                    <td>
+                        <a class="badge" href="{% url 'book-list' %}?author={{ author.pk }}">
+                            {{ author.book_count }} book{{ author.book_count|pluralize }}
+                        </a>
+                    </td>
+                    <td>
+                        <div class="row-actions">
+                            <a class="btn btn-secondary btn-sm" href="{% url 'author-update' author.pk %}">Edit</a>
+                            <a class="btn btn-ghost-danger btn-sm" href="{% url 'author-delete' author.pk %}">Delete</a>
+                        </div>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    {% else %}
+    <div class="empty-state">
+        {% if has_filters %}
+        <h2>No matching authors found</h2>
+        <p>No author names matched "{{ search_query }}".</p>
+        <a class="btn btn-secondary" href="{% url 'author-list' %}">Clear Search</a>
+        {% else %}
+        <h2>No authors registered yet</h2>
+        <p>Add an author to start associating books with them.</p>
+        <a class="btn btn-primary" href="{% url 'author-create' %}">+ Add First Author</a>
+        {% endif %}
+    </div>
+    {% endif %}
+</section>
+{% endblock %}

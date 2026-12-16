@@ -1,0 +1,42 @@
+{% extends "books/base.html" %}
+
+{% block title %}Delete Author · Book Management System{% endblock %}
+
+{% block content %}
+<div class="form-card">
+    <div class="form-header">
+        <h1>Delete Author</h1>
+        <p>Confirm removal of this author record.</p>
+    </div>
+
+    <dl class="detail-summary">
+        <div class="detail-row">
+            <dt>Author Name</dt>
+            <dd>{{ object.name }}</dd>
+        </div>
+        <div class="detail-row">
+            <dt>Associated Books</dt>
+            <dd>{{ book_count }}</dd>
+        </div>
+    </dl>
+
+    {% if book_count > 0 %}
+    <div class="alert alert-warning">
+        <strong>Cascade Warning:</strong> Deleting <strong>{{ object.name }}</strong> will also permanently delete
+        <strong>{{ book_count }}</strong> associated book{{ book_count|pluralize }}.
+    </div>
+    {% else %}
+    <div class="alert alert-info">
+        This author currently has no cataloged books.
+    </div>
+    {% endif %}
+
+    <form method="post">
+        {% csrf_token %}
+        <div class="form-actions">
+            <a class="btn btn-secondary" href="{% url 'author-list' %}">Cancel</a>
+            <button class="btn btn-danger" type="submit">Confirm Delete</button>
+        </div>
+    </form>
+</div>
+{% endblock %}

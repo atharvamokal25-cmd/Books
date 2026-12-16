@@ -1,0 +1,52 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}Book Management System{% endblock %}</title>
+    <link rel="stylesheet" href="{% static 'books/css/styles.css' %}">
+</head>
+<body>
+    {% with url_name=request.resolver_match.url_name|default:'' %}
+    <header class="topbar">
+        <div class="topbar-inner">
+            <a class="brand" href="{% url 'book-list' %}">
+                <span class="brand-mark" aria-hidden="true">B</span>
+                <span>Book Management System</span>
+            </a>
+            <nav class="nav-links" aria-label="Primary Navigation">
+                <a class="nav-link {% if url_name == 'book-list' or url_name == 'book-create' or url_name == 'book-update' or url_name == 'book-delete' %}active{% endif %}"
+                   href="{% url 'book-list' %}">
+                    Books
+                </a>
+                <a class="nav-link {% if url_name == 'author-list' or url_name == 'author-create' or url_name == 'author-update' or url_name == 'author-delete' %}active{% endif %}"
+                   href="{% url 'author-list' %}">
+                    Authors
+                </a>
+                <span class="nav-divider" aria-hidden="true"></span>
+                <a class="nav-link" href="/admin/">Admin</a>
+            </nav>
+        </div>
+    </header>
+    {% endwith %}
+
+    <main class="container">
+        {% if messages %}
+        <div class="messages" role="status" aria-live="polite">
+            {% for message in messages %}
+            <div class="alert alert-{{ message.tags|default:'info' }}">
+                {{ message }}
+            </div>
+            {% endfor %}
+        </div>
+        {% endif %}
+
+        {% block content %}{% endblock %}
+    </main>
+
+    <footer class="site-footer">
+        Book Management System · Cataloged by Book Name, Author Name, Publisher &amp; Year
+    </footer>
+</body>
+</html>

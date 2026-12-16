@@ -1,0 +1,22 @@
+{% extends "books/base.html" %}
+
+{% block title %}{{ page_title }} · Book Management System{% endblock %}
+
+{% block content %}
+<div class="form-card">
+    <div class="form-header">
+        <h1>{{ page_title }}</h1>
+        <p>{{ page_subtitle }}</p>
+    </div>
+
+    {% if not has_authors %}
+    <div class="alert alert-warning" style="margin-bottom: 1.25rem;">
+        No authors are registered yet.
+        <a href="{% url 'author-create' %}">Create an author first</a>
+        before saving a book.
+    </div>
+    {% endif %}
+
+    {% include "books/_form_body.html" %}
+</div>
+{% endblock %}

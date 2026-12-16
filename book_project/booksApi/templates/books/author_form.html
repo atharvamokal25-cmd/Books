@@ -1,0 +1,14 @@
+{% extends "books/base.html" %}
+
+{% block title %}{{ page_title }} · Book Management System{% endblock %}
+
+{% block content %}
+<div class="form-card">
+    <div class="form-header">
+        <h1>{{ page_title }}</h1>
+        <p>{{ page_subtitle }}</p>
+    </div>
+
+    {% include "books/_form_body.html" %}
+</div>
+{% endblock %}

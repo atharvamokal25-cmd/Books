@@ -1,0 +1,43 @@
+{% extends "books/base.html" %}
+
+{% block title %}Delete Book · Book Management System{% endblock %}
+
+{% block content %}
+<div class="form-card">
+    <div class="form-header">
+        <h1>Delete Book</h1>
+        <p>Please confirm you want to permanently remove this book from the catalog.</p>
+    </div>
+
+    <dl class="detail-summary">
+        <div class="detail-row">
+            <dt>Book Name</dt>
+            <dd>{{ object.book_name }}</dd>
+        </div>
+        <div class="detail-row">
+            <dt>Author Name</dt>
+            <dd>{{ object.author.name }}</dd>
+        </div>
+        <div class="detail-row">
+            <dt>Publisher</dt>
+            <dd>{{ object.publisher|default:"—" }}</dd>
+        </div>
+        <div class="detail-row">
+            <dt>Year</dt>
+            <dd>{{ object.year|default:"—" }}</dd>
+        </div>
+    </dl>
+
+    <div class="alert alert-warning">
+        This action cannot be undone.
+    </div>
+
+    <form method="post">
+        {% csrf_token %}
+        <div class="form-actions">
+            <a class="btn btn-secondary" href="{% url 'book-list' %}">Cancel</a>
+            <button class="btn btn-danger" type="submit">Confirm Delete</button>
+        </div>
+    </form>
+</div>
+{% endblock %}
